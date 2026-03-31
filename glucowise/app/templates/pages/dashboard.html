@@ -1,0 +1,547 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - GlucoWise{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-gw-gray-light" x-data="dashboard()" x-init="init()">
+    
+    <!-- TOP NAV (mobile-first) -->
+    <header class="sticky top-0 z-40 bg-white border-b border-gray-100 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-gw-blue rounded-lg flex items-center justify-center">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-gray-900">GlucoWise</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-xs text-gray-400 hidden sm:block" x-text="userName"></span>
+                <button @click="logout()" class="text-gray-400 hover:text-gw-red p-2" title="Cerrar sesión">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-6 pb-24">
+        
+        <!-- GREETING + DATE -->
+        <div class="mb-6 fade-in">
+            <h1 class="text-2xl font-bold text-gray-900">Hola, <span x-text="userName.split(' ')[0]"></span></h1>
+            <p class="text-sm text-gray-500" x-text="todayFormatted"></p>
+        </div>
+
+        <!-- QUICK STATS -->
+        <div class="grid grid-cols-3 gap-3 mb-6">
+            <div class="card-medical text-center slide-up">
+                <p class="text-xs text-gray-400 mb-1">Promedio</p>
+                <p class="text-xl font-bold" :class="glucoseColor(dailyLog.avg_glucose)"
+                   x-text="dailyLog.avg_glucose ? dailyLog.avg_glucose.toFixed(0) : '—'"></p>
+                <p class="text-xs text-gray-400">mg/dL</p>
+            </div>
+            <div class="card-medical text-center slide-up" style="animation-delay:0.1s">
+                <p class="text-xs text-gray-400 mb-1">Carbs</p>
+                <p class="text-xl font-bold text-gw-blue"
+                   x-text="dailyLog.total_carbs ? dailyLog.total_carbs.toFixed(0) + 'g' : '—'"></p>
+                <p class="text-xs text-gray-400">hoy</p>
+            </div>
+            <div class="card-medical text-center slide-up" style="animation-delay:0.2s">
+                <p class="text-xs text-gray-400 mb-1">Lecturas</p>
+                <p class="text-xl font-bold text-gray-700" x-text="dailyLog.readings?.length || 0"></p>
+                <p class="text-xs text-gray-400">hoy</p>
+            </div>
+        </div>
+
+        <!-- GLUCOSE CHART -->
+        <div class="card-medical mb-6 slide-up" style="animation-delay:0.15s">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-gray-900 text-sm">Glucosa (7 días)</h3>
+                <div class="flex gap-1">
+                    <button @click="chartDays=7;loadChart()" class="text-xs px-2 py-1 rounded-lg"
+                            :class="chartDays===7 ? 'bg-gw-blue text-white' : 'text-gray-400'">7d</button>
+                    <button @click="chartDays=30;loadChart()" class="text-xs px-2 py-1 rounded-lg"
+                            :class="chartDays===30 ? 'bg-gw-blue text-white' : 'text-gray-400'">30d</button>
+                </div>
+            </div>
+            <canvas id="glucoseChart" height="180"></canvas>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="grid grid-cols-2 gap-3 mb-6">
+            <button @click="showGlucoseModal = true"
+                    class="btn-touch btn-primary w-full text-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Registrar Glucosa
+            </button>
+            <button @click="showFoodModal = true"
+                    class="btn-touch btn-success w-full text-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Registrar Comida
+            </button>
+        </div>
+
+        <!-- TODAY'S READINGS -->
+        <div class="card-medical mb-6">
+            <h3 class="font-bold text-gray-900 text-sm mb-3">Lecturas de Hoy</h3>
+            <div x-show="dailyLog.readings?.length === 0" class="text-center py-6 text-gray-400 text-sm">
+                Aún no hay lecturas. Registra tu primera lectura del día.
+            </div>
+            <div class="space-y-2">
+                <template x-for="r in dailyLog.readings || []" :key="r.id">
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold"
+                                 :class="glucoseBadge(r.value)">
+                                <span x-text="r.value"></span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-700" x-text="readingLabel(r.type)"></p>
+                                <p class="text-xs text-gray-400" x-text="formatTime(r.time)"></p>
+                            </div>
+                        </div>
+                        <span class="text-xs text-gray-400" x-text="r.meal_context || ''"></span>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- TODAY'S FOODS -->
+        <div class="card-medical mb-6">
+            <h3 class="font-bold text-gray-900 text-sm mb-3">Alimentos de Hoy</h3>
+            <div x-show="(dailyLog.foods?.length || 0) === 0" class="text-center py-6 text-gray-400 text-sm">
+                Registra lo que comiste para que la IA aprenda tus patrones.
+            </div>
+            <div class="space-y-2">
+                <template x-for="f in dailyLog.foods || []" :key="f.id">
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <p class="text-sm font-medium text-gray-700" x-text="f.name"></p>
+                                <span x-show="f.is_craving" class="text-xs bg-pink-100 text-pink-600 px-2 py-0.5 rounded-full">antojo</span>
+                                <span x-show="f.ml_label === 'avoid'" class="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full">evitar</span>
+                                <span x-show="f.ml_label === 'caution'" class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">precaución</span>
+                            </div>
+                            <p class="text-xs text-gray-400">
+                                <span x-text="f.carbs + 'g carbs'"></span>
+                                <span x-show="f.fiber"> · <span x-text="f.fiber + 'g fibra'"></span></span>
+                            </p>
+                        </div>
+                        <span class="text-xs text-gray-400" x-text="f.meal_type"></span>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- HbA1c ESTIMATE -->
+        <div class="card-medical mb-6" x-show="hba1c">
+            <h3 class="font-bold text-gray-900 text-sm mb-3">Estimación HbA1c</h3>
+            <div class="flex items-center gap-4">
+                <div class="w-20 h-20 rounded-full border-4 flex items-center justify-center"
+                     :class="hba1c?.estimated_hba1c < 7 ? 'border-gw-green' : 'border-gw-orange'">
+                    <span class="text-2xl font-bold" x-text="hba1c?.estimated_hba1c + '%'"></span>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm text-gray-600" x-text="hba1c?.interpretation"></p>
+                    <p class="text-xs text-gray-400 mt-1">
+                        Confianza: <span x-text="hba1c?.confidence"></span> · 
+                        <span x-text="hba1c?.data_points"></span> lecturas
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXPORT BUTTONS -->
+        <div class="card-medical mb-6">
+            <h3 class="font-bold text-gray-900 text-sm mb-3">Exportar para tu Médico</h3>
+            <div class="flex gap-3">
+                <a :href="'/api/export/pdf?days=30'" target="_blank"
+                   class="btn-touch btn-outline flex-1 text-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    Descargar PDF
+                </a>
+                <a :href="'/api/health/export/json?days=30'" target="_blank"
+                   class="btn-touch btn-outline flex-1 text-sm">JSON</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- GLUCOSE MODAL -->
+    <div x-show="showGlucoseModal" x-transition.opacity
+         class="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div @click.outside="showGlucoseModal = false"
+             class="bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl p-6 max-h-[90vh] overflow-y-auto">
+            <h3 class="text-lg font-bold text-gray-900 mb-4">Registrar Glucosa</h3>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Valor (mg/dL)
+                        <span class="tooltip-trigger text-gw-blue ml-1" tabindex="0">&#9432;
+                            <span class="tooltip-content">El número que muestra tu glucómetro después de la prueba.</span>
+                        </span>
+                    </label>
+                    <input type="number" x-model="glucoseForm.value" min="20" max="600" step="1"
+                           class="input-medical text-2xl text-center font-bold" placeholder="120">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Tipo de Lectura
+                        <span class="tooltip-trigger text-gw-blue ml-1" tabindex="0">&#9432;
+                            <span class="tooltip-content">¿Qué es la glucosa post-prandial? Es tu azúcar 2 horas después de comer.</span>
+                        </span>
+                    </label>
+                    <select x-model="glucoseForm.reading_type" class="input-medical">
+                        <option value="fasting">En ayunas</option>
+                        <option value="pre_meal">Antes de comer</option>
+                        <option value="post_meal_1h">1 hora después de comer</option>
+                        <option value="post_meal_2h">2 horas después de comer</option>
+                        <option value="bedtime">Antes de dormir</option>
+                        <option value="random">Aleatorio</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Contexto (opcional)</label>
+                    <select x-model="glucoseForm.meal_context" class="input-medical">
+                        <option value="">Sin contexto</option>
+                        <option value="breakfast">Desayuno</option>
+                        <option value="lunch">Comida</option>
+                        <option value="dinner">Cena</option>
+                        <option value="snack">Snack</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Notas</label>
+                    <input type="text" x-model="glucoseForm.notes" class="input-medical" placeholder="Ej: ejercicio previo">
+                </div>
+            </div>
+            
+            <div x-show="glucoseAlert" class="mt-3 p-3 rounded-xl text-sm font-medium"
+                 :class="glucoseAlert?.type === 'hypoglycemia_severe' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'"
+                 x-text="glucoseAlert?.message"></div>
+            
+            <div class="flex gap-3 mt-6">
+                <button @click="showGlucoseModal = false" class="btn-touch btn-outline flex-1">Cancelar</button>
+                <button @click="submitGlucose()" class="btn-touch btn-primary flex-1" :disabled="!glucoseForm.value">
+                    Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOD MODAL -->
+    <div x-show="showFoodModal" x-transition.opacity
+         class="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div @click.outside="showFoodModal = false"
+             class="bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl p-6 max-h-[90vh] overflow-y-auto">
+            <h3 class="text-lg font-bold text-gray-900 mb-4">Registrar Comida</h3>
+            
+            <!-- Food Search -->
+            <div class="mb-4">
+                <input type="text" x-model="foodSearch" @input.debounce.300ms="searchFoods()"
+                       class="input-medical" placeholder="Buscar alimento...">
+                <div x-show="foodResults.length > 0" class="mt-2 max-h-40 overflow-y-auto border rounded-xl">
+                    <template x-for="food in foodResults" :key="food.id">
+                        <button @click="selectFood(food)"
+                                class="w-full text-left p-3 hover:bg-gw-blue-light border-b text-sm flex justify-between">
+                            <span x-text="food.name"></span>
+                            <span class="text-gray-400" x-text="food.carbs + 'g carbs'"></span>
+                        </button>
+                    </template>
+                </div>
+            </div>
+            
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nombre del alimento</label>
+                    <input type="text" x-model="foodForm.name" class="input-medical" placeholder="Nombre">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Carbs (g)</label>
+                        <input type="number" x-model="foodForm.carbs_g" class="input-medical" step="0.5">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Fibra (g)</label>
+                        <input type="number" x-model="foodForm.fiber_g" class="input-medical" step="0.5">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de Comida</label>
+                    <select x-model="foodForm.meal_type" class="input-medical">
+                        <option value="breakfast">Desayuno</option>
+                        <option value="lunch">Comida</option>
+                        <option value="dinner">Cena</option>
+                        <option value="snack">Snack</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Insulina (unidades, opcional)</label>
+                    <input type="number" x-model="foodForm.insulin_units" class="input-medical" step="0.5">
+                </div>
+                
+                <!-- MIS GUSTOS / ANTOJOS -->
+                <div class="p-4 bg-pink-50 rounded-xl border border-pink-100">
+                    <div class="flex items-center gap-3 mb-2">
+                        <input type="checkbox" x-model="foodForm.is_craving" id="craving"
+                               class="w-5 h-5 rounded accent-pink-500">
+                        <label for="craving" class="text-sm font-medium text-pink-700">
+                            Esto es un antojo / gusto
+                        </label>
+                    </div>
+                    <div x-show="foodForm.is_craving">
+                        <input type="text" x-model="foodForm.cravings_notes" class="input-medical text-sm mt-2"
+                               placeholder="¿Qué se te antojó? Sin juicios 😊">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Compensation tips -->
+            <div x-show="compensationTips" class="mt-3 p-3 bg-gw-green-light rounded-xl">
+                <p class="text-sm font-medium text-green-800 mb-1">Consejos de compensación:</p>
+                <template x-for="tip in compensationTips?.tips || []">
+                    <p class="text-xs text-green-700 mb-1" x-text="'• ' + tip"></p>
+                </template>
+            </div>
+            
+            <div class="flex gap-3 mt-6">
+                <button @click="showFoodModal = false" class="btn-touch btn-outline flex-1">Cancelar</button>
+                <button @click="submitFood()" class="btn-touch btn-success flex-1" :disabled="!foodForm.carbs_g">
+                    Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAV (Mobile) -->
+    <nav class="fixed bottom-0 w-full bg-white border-t border-gray-200 z-40 sm:hidden">
+        <div class="grid grid-cols-4 h-16">
+            <a href="/dashboard" class="flex flex-col items-center justify-center text-gw-blue">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                <span class="text-[10px] mt-0.5">Inicio</span>
+            </a>
+            <button @click="showGlucoseModal = true" class="flex flex-col items-center justify-center text-gray-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                <span class="text-[10px] mt-0.5">Glucosa</span>
+            </button>
+            <button @click="showFoodModal = true" class="flex flex-col items-center justify-center text-gray-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                <span class="text-[10px] mt-0.5">Comida</span>
+            </button>
+            <button @click="window.location.href='/api/export/pdf?days=30'" class="flex flex-col items-center justify-center text-gray-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span class="text-[10px] mt-0.5">Reporte</span>
+            </button>
+        </div>
+    </nav>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function dashboard() {
+    return {
+        userName: '',
+        dailyLog: { readings: [], foods: [] },
+        hba1c: null,
+        chartDays: 7,
+        glucoseChart: null,
+        
+        // Modals
+        showGlucoseModal: false,
+        showFoodModal: false,
+        
+        // Forms
+        glucoseForm: { value: '', reading_type: 'random', meal_context: '', notes: '' },
+        foodForm: { name: '', food_id: null, carbs_g: '', fiber_g: '', meal_type: 'lunch', insulin_units: '', is_craving: false, cravings_notes: '' },
+        foodSearch: '',
+        foodResults: [],
+        glucoseAlert: null,
+        compensationTips: null,
+        
+        get todayFormatted() {
+            return new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+        },
+        
+        get token() { return localStorage.getItem('gw_token'); },
+        
+        async init() {
+            if (!this.token) { window.location.href = '/login'; return; }
+            await this.loadUser();
+            await this.loadDailyLog();
+            await this.loadHba1c();
+            await this.loadChart();
+        },
+        
+        async api(url, options = {}) {
+            const res = await fetch(url, {
+                ...options,
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${this.token}`, ...options.headers },
+            });
+            if (res.status === 401) { window.location.href = '/login'; return null; }
+            return res.json();
+        },
+        
+        async loadUser() {
+            const data = await this.api('/api/auth/me');
+            if (data) {
+                this.userName = data.full_name;
+                if (!data.has_completed_survey) window.location.href = '/survey';
+            }
+        },
+        
+        async loadDailyLog() {
+            const data = await this.api('/api/health/daily-log');
+            if (data) this.dailyLog = data;
+        },
+        
+        async loadHba1c() {
+            const data = await this.api('/api/health/analysis/hba1c');
+            if (data && data.estimated_hba1c) this.hba1c = data;
+        },
+        
+        async loadChart() {
+            const data = await this.api(`/api/health/history?days=${this.chartDays}`);
+            if (!data || data.length === 0) return;
+            
+            const labels = data.map(r => new Date(r.time).toLocaleDateString('es', {day:'numeric', month:'short'}));
+            const values = data.map(r => r.value);
+            
+            if (this.glucoseChart) this.glucoseChart.destroy();
+            
+            const ctx = document.getElementById('glucoseChart').getContext('2d');
+            this.glucoseChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Glucosa (mg/dL)',
+                        data: values,
+                        borderColor: '#1565C0',
+                        backgroundColor: 'rgba(21,101,192,0.08)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#1565C0',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        annotation: {
+                            annotations: {
+                                rangeLow: { type: 'line', yMin: 70, yMax: 70, borderColor: '#4CAF50', borderWidth: 1, borderDash: [4,4] },
+                                rangeHigh: { type: 'line', yMin: 180, yMax: 180, borderColor: '#FF9800', borderWidth: 1, borderDash: [4,4] },
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: false, min: 40, grid: { color: '#F5F5F5' } },
+                        x: { grid: { display: false } }
+                    },
+                }
+            });
+        },
+        
+        async submitGlucose() {
+            const data = await this.api('/api/health/glucose', {
+                method: 'POST',
+                body: JSON.stringify({
+                    value_mg_dl: parseFloat(this.glucoseForm.value),
+                    reading_type: this.glucoseForm.reading_type,
+                    meal_context: this.glucoseForm.meal_context || null,
+                    notes: this.glucoseForm.notes || null,
+                }),
+            });
+            if (data) {
+                this.glucoseAlert = data.alert;
+                this.showGlucoseModal = !data.alert; // Keep open if alert
+                this.glucoseForm = { value: '', reading_type: 'random', meal_context: '', notes: '' };
+                await this.loadDailyLog();
+                await this.loadChart();
+            }
+        },
+        
+        async searchFoods() {
+            if (this.foodSearch.length < 2) { this.foodResults = []; return; }
+            const data = await this.api(`/api/health/foods/search?q=${encodeURIComponent(this.foodSearch)}`);
+            if (data) this.foodResults = data;
+        },
+        
+        selectFood(food) {
+            this.foodForm.food_id = food.id;
+            this.foodForm.name = food.name;
+            this.foodForm.carbs_g = food.carbs;
+            this.foodForm.fiber_g = food.fiber;
+            this.foodResults = [];
+            this.foodSearch = '';
+        },
+        
+        async submitFood() {
+            const payload = {
+                food_id: this.foodForm.food_id,
+                custom_food_name: this.foodForm.food_id ? null : this.foodForm.name,
+                carbs_g: parseFloat(this.foodForm.carbs_g),
+                fiber_g: this.foodForm.fiber_g ? parseFloat(this.foodForm.fiber_g) : null,
+                meal_type: this.foodForm.meal_type,
+                insulin_units: this.foodForm.insulin_units ? parseFloat(this.foodForm.insulin_units) : null,
+                is_craving: this.foodForm.is_craving,
+                cravings_notes: this.foodForm.cravings_notes || null,
+            };
+            const data = await this.api('/api/health/food', { method: 'POST', body: JSON.stringify(payload) });
+            if (data) {
+                this.compensationTips = data.compensation_tips;
+                if (!data.compensation_tips) {
+                    this.showFoodModal = false;
+                    this.foodForm = { name: '', food_id: null, carbs_g: '', fiber_g: '', meal_type: 'lunch', insulin_units: '', is_craving: false, cravings_notes: '' };
+                }
+                await this.loadDailyLog();
+            }
+        },
+        
+        // Helpers
+        glucoseColor(val) {
+            if (!val) return 'text-gray-400';
+            if (val < 70) return 'text-gw-red';
+            if (val <= 140) return 'text-gw-green';
+            if (val <= 180) return 'text-gw-orange';
+            return 'text-gw-red';
+        },
+        glucoseBadge(val) {
+            if (val < 70) return 'glucose-low';
+            if (val <= 140) return 'glucose-normal';
+            if (val <= 180) return 'glucose-high';
+            return 'glucose-critical';
+        },
+        readingLabel(type) {
+            const labels = { fasting:'Ayunas', pre_meal:'Pre-comida', post_meal_1h:'Post 1h', post_meal_2h:'Post 2h', bedtime:'Nocturna', random:'Aleatorio' };
+            return labels[type] || type;
+        },
+        formatTime(iso) {
+            return new Date(iso).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+        },
+        
+        logout() {
+            localStorage.clear();
+            fetch('/api/auth/logout', { method: 'POST' });
+            window.location.href = '/';
+        },
+    };
+}
+</script>
+{% endblock %}

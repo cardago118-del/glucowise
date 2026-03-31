@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% block title %}Encuesta de Salud - GlucoWise{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-gradient-to-b from-gw-blue-50 to-white py-8 px-4" x-data="surveyForm()">
+    <div class="max-w-lg mx-auto">
+        <!-- Progress -->
+        <div class="mb-8 fade-in">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium text-gw-blue">Paso <span x-text="step"></span> de 3</span>
+                <span class="text-sm text-gray-400" x-text="stepTitle"></span>
+            </div>
+            <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div class="h-full bg-gw-blue rounded-full transition-all duration-500"
+                     :style="`width: ${(step/3)*100}%`"></div>
+            </div>
+        </div>
+        
+        <div class="card-medical slide-up">
+            <h2 class="text-xl font-bold text-gray-900 mb-1">Cuéntanos sobre ti</h2>
+            <p class="text-sm text-gray-500 mb-6">Esta información nos ayuda a personalizar tus recomendaciones</p>
+            
+            <!-- STEP 1: Datos Básicos -->
+            <div x-show="step === 1" x-transition>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">
+                            Peso (kg)
+                            <span class="tooltip-trigger text-gw-blue ml-1" tabindex="0">&#9432;
+                                <span class="tooltip-content">Tu peso actual en kilogramos. Lo usamos para calcular recomendaciones de agua y dosis.</span>
+                            </span>
+                        </label>
+                        <input type="number" x-model="data.weight_kg" step="0.1" min="30" max="300"
+                               class="input-medical" placeholder="70.5" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Estatura (cm)</label>
+                        <input type="number" x-model="data.height_cm" min="100" max="250"
+                               class="input-medical" placeholder="165">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">
+                            Tipo de Diabetes
+                            <span class="tooltip-trigger text-gw-blue ml-1" tabindex="0">&#9432;
+                                <span class="tooltip-content">Si no estás seguro, selecciona "Otro" y consulta con tu médico.</span>
+                            </span>
+                        </label>
+                        <select x-model="data.diabetes_type" class="input-medical" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="type_1">Tipo 1</option>
+                            <option value="type_2">Tipo 2</option>
+                            <option value="gestational">Gestacional</option>
+                            <option value="prediabetes">Prediabetes</option>
+                            <option value="lada">LADA</option>
+                            <option value="other">Otro</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Años desde el diagnóstico</label>
+                        <input type="number" x-model="data.years_diagnosed" min="0" max="80"
+                               class="input-medical" placeholder="5">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- STEP 2: Estilo de Vida -->
+            <div x-show="step === 2" x-transition>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Nivel de Actividad Física</label>
+                        <select x-model="data.activity_level" class="input-medical" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="sedentary">Sedentario (menos de 30 min/semana)</option>
+                            <option value="light">Ligero (30-150 min/semana)</option>
+                            <option value="moderate">Moderado (150-300 min/semana)</option>
+                            <option value="active">Activo (más de 300 min/semana)</option>
+                            <option value="very_active">Muy activo (atleta/trabajo físico)</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Calidad de Sueño: <span class="text-gw-blue font-bold" x-text="data.sleep_quality"></span>/10
+                            <span class="tooltip-trigger text-gw-blue ml-1" tabindex="0">&#9432;
+                                <span class="tooltip-content">1 = Duermo muy mal, me despierto cansado. 10 = Duermo profundamente y despierto renovado.</span>
+                            </span>
+                        </label>
+                        <input type="range" x-model="data.sleep_quality" min="1" max="10"
+                               class="w-full h-2 bg-gray-200 rounded-lg accent-gw-blue cursor-pointer">
+                        <div class="flex justify-between text-xs text-gray-400 mt-1">
+                            <span>Muy mal</span><span>Excelente</span>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Nivel de Estrés: <span class="text-gw-blue font-bold" x-text="data.stress_level"></span>/10
+                        </label>
+                        <input type="range" x-model="data.stress_level" min="1" max="10"
+                               class="w-full h-2 bg-gray-200 rounded-lg accent-gw-blue cursor-pointer">
+                        <div class="flex justify-between text-xs text-gray-400 mt-1">
+                            <span>Relajado</span><span>Muy estresado</span>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">
+                            Frecuencia de Estreñimiento
+                            <span class="tooltip-trigger text-gw-blue ml-1" tabindex="0">&#9432;
+                                <span class="tooltip-content">El estreñimiento afecta la absorción de carbohidratos. Nos ayuda a ajustar recomendaciones de fibra.</span>
+                            </span>
+                        </label>
+                        <select x-model="data.constipation_frequency" class="input-medical">
+                            <option value="0">Nunca</option>
+                            <option value="1">Rara vez (1-2 veces/mes)</option>
+                            <option value="2">Frecuente (1-2 veces/semana)</option>
+                            <option value="3">Crónico (casi diario)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- STEP 3: Médico -->
+            <div x-show="step === 3" x-transition>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">
+                            Sensibilidad a Insulina Conocida
+                            <span class="tooltip-trigger text-gw-blue ml-1" tabindex="0">&#9432;
+                                <span class="tooltip-content">Si tu doctor te ha dicho tu ratio insulina/carbohidratos (ej: 1 unidad por cada 15g de carbs), ingresa 15. Si no lo sabes, déjalo vacío.</span>
+                            </span>
+                        </label>
+                        <input type="number" x-model="data.known_insulin_sensitivity" step="0.5"
+                               class="input-medical" placeholder="Opcional">
+                    </div>
+                    
+                    <div class="flex items-center gap-3 p-3 bg-gw-gray-light rounded-xl">
+                        <input type="checkbox" x-model="data.uses_insulin_pump" id="pump"
+                               class="w-5 h-5 rounded accent-gw-blue">
+                        <label for="pump" class="text-sm text-gray-700">Uso bomba de insulina</label>
+                    </div>
+                    
+                    <div class="flex items-center gap-3 p-3 bg-gw-gray-light rounded-xl">
+                        <input type="checkbox" x-model="data.uses_cgm" id="cgm"
+                               class="w-5 h-5 rounded accent-gw-blue">
+                        <label for="cgm" class="text-sm text-gray-700">
+                            Uso Monitor Continuo de Glucosa (CGM)
+                            <span class="tooltip-trigger text-gw-blue ml-1" tabindex="0">&#9432;
+                                <span class="tooltip-content">Dispositivos como Dexcom, Libre, Medtronic que miden glucosa en tiempo real.</span>
+                            </span>
+                        </label>
+                    </div>
+                    
+                    <!-- Protección de datos -->
+                    <div class="p-4 bg-gw-blue-light rounded-xl text-sm text-gw-blue">
+                        <strong>Tus datos están protegidos</strong><br>
+                        Toda la información médica se encripta con AES-256 antes de almacenarse. Nadie más que tú puede ver estos datos.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Error -->
+            <div x-show="error" x-text="error"
+                 class="text-sm text-gw-red bg-gw-red-light px-4 py-3 rounded-xl mt-4"></div>
+            
+            <!-- Navigation -->
+            <div class="flex gap-3 mt-8">
+                <button x-show="step > 1" @click="step--"
+                        class="btn-touch btn-outline flex-1">Anterior</button>
+                <button x-show="step < 3" @click="nextStep()"
+                        class="btn-touch btn-primary flex-1">Siguiente</button>
+                <button x-show="step === 3" @click="submitSurvey()"
+                        class="btn-touch btn-success flex-1" :disabled="loading">
+                    <span x-show="!loading">Completar Encuesta</span>
+                    <span x-show="loading">Guardando...</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function surveyForm() {
+    return {
+        step: 1,
+        error: '',
+        loading: false,
+        data: {
+            weight_kg: '', height_cm: '', diabetes_type: '',
+            years_diagnosed: '', activity_level: '',
+            sleep_quality: 5, stress_level: 5,
+            constipation_frequency: 0,
+            known_insulin_sensitivity: '',
+            uses_insulin_pump: false, uses_cgm: false,
+        },
+        
+        get stepTitle() {
+            return ['', 'Datos Básicos', 'Estilo de Vida', 'Información Médica'][this.step];
+        },
+        
+        nextStep() {
+            if (this.step === 1 && (!this.data.weight_kg || !this.data.diabetes_type)) {
+                this.error = 'Por favor completa peso y tipo de diabetes';
+                return;
+            }
+            if (this.step === 2 && !this.data.activity_level) {
+                this.error = 'Por favor selecciona tu nivel de actividad';
+                return;
+            }
+            this.error = '';
+            this.step++;
+        },
+        
+        async submitSurvey() {
+            this.error = '';
+            this.loading = true;
+            try {
+                const token = localStorage.getItem('gw_token');
+                const payload = {
+                    ...this.data,
+                    weight_kg: parseFloat(this.data.weight_kg),
+                    height_cm: this.data.height_cm ? parseFloat(this.data.height_cm) : null,
+                    years_diagnosed: this.data.years_diagnosed ? parseInt(this.data.years_diagnosed) : null,
+                    sleep_quality: parseInt(this.data.sleep_quality),
+                    stress_level: parseInt(this.data.stress_level),
+                    constipation_frequency: parseInt(this.data.constipation_frequency),
+                    known_insulin_sensitivity: this.data.known_insulin_sensitivity ? parseFloat(this.data.known_insulin_sensitivity) : null,
+                };
+                
+                const res = await fetch('/api/health/survey', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`,
+                    },
+                    body: JSON.stringify(payload),
+                });
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.detail || 'Error al guardar encuesta');
+                
+                window.location.href = '/dashboard';
+            } catch (e) {
+                this.error = e.message;
+            } finally {
+                this.loading = false;
+            }
+        }
+    };
+}
+</script>
+{% endblock %}

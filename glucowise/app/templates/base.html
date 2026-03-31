@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1565C0">
+    <meta name="description" content="GlucoWise - IA que entiende tu cuerpo. Gestión inteligente de diabetes.">
+    
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/static/images/icon-192.png">
+    
+    <title>{% block title %}GlucoWise{% endblock %}</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'gw-blue': '#1565C0',
+                        'gw-blue-light': '#E3F2FD',
+                        'gw-blue-50': '#F0F7FF',
+                        'gw-green': '#4CAF50',
+                        'gw-green-light': '#E8F5E9',
+                        'gw-red': '#E53935',
+                        'gw-red-light': '#FFEBEE',
+                        'gw-orange': '#FF9800',
+                        'gw-orange-light': '#FFF3E0',
+                        'gw-gray': '#757575',
+                        'gw-gray-light': '#F5F5F5',
+                    },
+                    fontFamily: {
+                        'display': ['"DM Sans"', 'system-ui', 'sans-serif'],
+                        'body': ['"DM Sans"', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+    
+    <!-- Alpine.js para reactividad ligera -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <style>
+        * { font-family: 'DM Sans', system-ui, sans-serif; }
+        
+        /* Transiciones suaves */
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .slide-up { animation: slideUp 0.5s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Botones grandes (>44px) para accesibilidad */
+        .btn-touch {
+            min-height: 48px;
+            min-width: 48px;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-primary { background: #1565C0; color: white; }
+        .btn-primary:hover { background: #0D47A1; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(21,101,192,0.3); }
+        .btn-success { background: #4CAF50; color: white; }
+        .btn-success:hover { background: #388E3C; }
+        .btn-outline { background: transparent; color: #1565C0; border: 2px solid #1565C0; }
+        .btn-outline:hover { background: #E3F2FD; }
+        
+        /* Cards médicas */
+        .card-medical {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: 1px solid #F0F0F0;
+        }
+        
+        /* Tooltip accesible */
+        .tooltip-trigger { position: relative; cursor: help; }
+        .tooltip-trigger .tooltip-content {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.4;
+            width: max-content;
+            max-width: 280px;
+            z-index: 50;
+            transition: all 0.2s;
+            margin-bottom: 6px;
+        }
+        .tooltip-trigger:hover .tooltip-content,
+        .tooltip-trigger:focus .tooltip-content {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* Input médico */
+        .input-medical {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+            background: white;
+        }
+        .input-medical:focus {
+            outline: none;
+            border-color: #1565C0;
+            box-shadow: 0 0 0 3px rgba(21,101,192,0.1);
+        }
+        
+        /* Glucose badge colors */
+        .glucose-low { color: #E53935; background: #FFEBEE; }
+        .glucose-normal { color: #4CAF50; background: #E8F5E9; }
+        .glucose-high { color: #FF9800; background: #FFF3E0; }
+        .glucose-critical { color: #D32F2F; background: #FFCDD2; }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CCC; border-radius: 3px; }
+    </style>
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gw-gray-light min-h-screen font-body">
+    {% block body %}{% endblock %}
+    
+    <!-- Registro de Service Worker (PWA) -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+        }
+    </script>
+    
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

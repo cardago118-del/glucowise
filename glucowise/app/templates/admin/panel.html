@@ -1,0 +1,342 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel - GlucoWise{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-gw-gray-light" x-data="adminPanel()" x-init="init()">
+    
+    <!-- NAV -->
+    <header class="sticky top-0 z-40 bg-white border-b border-gray-100 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-gw-blue rounded-lg flex items-center justify-center">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-gray-900">Admin Panel</span>
+            </div>
+            <a href="/dashboard" class="text-sm text-gw-blue hover:underline">Ir al Dashboard</a>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-6">
+        
+        <!-- STATS -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-8">
+            <div class="card-medical text-center">
+                <p class="text-2xl font-bold text-gw-blue" x-text="stats.total_users || 0"></p>
+                <p class="text-xs text-gray-400">Usuarios</p>
+            </div>
+            <div class="card-medical text-center">
+                <p class="text-2xl font-bold text-gw-green" x-text="stats.active_subscriptions || 0"></p>
+                <p class="text-xs text-gray-400">Suscripciones</p>
+            </div>
+            <div class="card-medical text-center">
+                <p class="text-2xl font-bold text-gray-700" x-text="stats.total_foods || 0"></p>
+                <p class="text-xs text-gray-400">Alimentos</p>
+            </div>
+            <div class="card-medical text-center">
+                <p class="text-2xl font-bold text-gw-orange" x-text="stats.unused_keys || 0"></p>
+                <p class="text-xs text-gray-400">Keys Disp.</p>
+            </div>
+            <div class="card-medical text-center">
+                <p class="text-2xl font-bold text-gw-blue" x-text="stats.trial_days || 14"></p>
+                <p class="text-xs text-gray-400">Días Trial</p>
+            </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="flex gap-2 mb-6 overflow-x-auto pb-2">
+            <template x-for="tab in ['foods', 'keys', 'users', 'settings']">
+                <button @click="activeTab = tab"
+                        class="px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors"
+                        :class="activeTab === tab ? 'bg-gw-blue text-white' : 'bg-white text-gray-600 hover:bg-gray-100'"
+                        x-text="{ foods:'Alimentos', keys:'Keys', users:'Usuarios', settings:'Configuración' }[tab]">
+                </button>
+            </template>
+        </div>
+
+        <!-- TAB: FOODS -->
+        <div x-show="activeTab === 'foods'">
+            <div class="card-medical mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <h3 class="font-bold text-gray-900">Gestión de Alimentos</h3>
+                    <div class="flex gap-2">
+                        <button @click="showAddFood = true" class="btn-touch btn-primary text-xs px-4 py-2 min-h-0">+ Agregar</button>
+                        <label class="btn-touch btn-outline text-xs px-4 py-2 min-h-0 cursor-pointer">
+                            Importar JSON
+                            <input type="file" accept=".json" @change="importFoods($event)" class="hidden">
+                        </label>
+                        <a href="/api/admin/foods/export" class="btn-touch btn-outline text-xs px-4 py-2 min-h-0">Exportar</a>
+                    </div>
+                </div>
+                
+                <input type="text" x-model="foodSearchAdmin" @input.debounce.300ms="loadFoods()"
+                       class="input-medical mb-3 text-sm" placeholder="Buscar alimento...">
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="text-left text-gray-400 text-xs border-b">
+                                <th class="pb-2">Nombre</th>
+                                <th class="pb-2">Carbs</th>
+                                <th class="pb-2">Fibra</th>
+                                <th class="pb-2">IG</th>
+                                <th class="pb-2">Categoría</th>
+                                <th class="pb-2"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="food in foods" :key="food.id">
+                                <tr class="border-b border-gray-50 hover:bg-gray-50">
+                                    <td class="py-2 font-medium" x-text="food.nombre"></td>
+                                    <td class="py-2" x-text="food.carbs + 'g'"></td>
+                                    <td class="py-2" x-text="food.fibra + 'g'"></td>
+                                    <td class="py-2" x-text="food.IG || '—'"></td>
+                                    <td class="py-2 text-gray-400" x-text="food.categoria || '—'"></td>
+                                    <td class="py-2">
+                                        <button @click="deleteFood(food.id)" class="text-gw-red text-xs hover:underline">Eliminar</button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Add Food Modal (inline) -->
+            <div x-show="showAddFood" class="card-medical mb-4">
+                <h4 class="font-bold text-gray-900 mb-3">Agregar Alimento</h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="col-span-2"><input type="text" x-model="newFood.name" class="input-medical text-sm" placeholder="Nombre"></div>
+                    <div><input type="text" x-model="newFood.category" class="input-medical text-sm" placeholder="Categoría"></div>
+                    <div><input type="text" x-model="newFood.serving_description" class="input-medical text-sm" placeholder="Porción"></div>
+                    <div><input type="number" x-model="newFood.carbs_g" class="input-medical text-sm" placeholder="Carbs (g)"></div>
+                    <div><input type="number" x-model="newFood.fiber_g" class="input-medical text-sm" placeholder="Fibra (g)"></div>
+                    <div><input type="number" x-model="newFood.fat_g" class="input-medical text-sm" placeholder="Grasa (g)"></div>
+                    <div><input type="number" x-model="newFood.protein_g" class="input-medical text-sm" placeholder="Proteína (g)"></div>
+                    <div><input type="number" x-model="newFood.glycemic_index" class="input-medical text-sm" placeholder="IG (0-100)"></div>
+                    <div><input type="text" x-model="newFood.image_url" class="input-medical text-sm" placeholder="URL imagen"></div>
+                </div>
+                <div class="flex gap-3 mt-3">
+                    <button @click="showAddFood = false" class="btn-touch btn-outline text-xs min-h-0 py-2 px-4">Cancelar</button>
+                    <button @click="createFood()" class="btn-touch btn-primary text-xs min-h-0 py-2 px-4">Guardar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: KEYS -->
+        <div x-show="activeTab === 'keys'">
+            <div class="card-medical mb-4">
+                <h3 class="font-bold text-gray-900 mb-4">Generador de Keys</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                    <select x-model="keyForm.plan" class="input-medical text-sm">
+                        <option value="MONTHLY">Mensual</option>
+                        <option value="YEARLY">Anual</option>
+                        <option value="LIFETIME">Lifetime</option>
+                    </select>
+                    <input type="number" x-model="keyForm.duration_days" class="input-medical text-sm" placeholder="Días">
+                    <input type="number" x-model="keyForm.count" min="1" max="100" class="input-medical text-sm" placeholder="Cantidad">
+                    <button @click="generateKeys()" class="btn-touch btn-primary text-sm min-h-0 py-2">Generar</button>
+                </div>
+                
+                <div x-show="generatedKeys.length > 0" class="p-3 bg-gw-green-light rounded-xl mb-4">
+                    <p class="text-sm font-medium text-green-800 mb-2">Keys Generadas:</p>
+                    <div class="font-mono text-xs space-y-1">
+                        <template x-for="k in generatedKeys"><p x-text="k"></p></template>
+                    </div>
+                </div>
+                
+                <h4 class="font-medium text-gray-700 text-sm mb-2">Keys Existentes</h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="text-left text-gray-400 text-xs border-b">
+                                <th class="pb-2">Key</th><th class="pb-2">Plan</th><th class="pb-2">Días</th><th class="pb-2">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="k in keys" :key="k.key">
+                                <tr class="border-b border-gray-50">
+                                    <td class="py-2 font-mono text-xs" x-text="k.key"></td>
+                                    <td class="py-2" x-text="k.plan"></td>
+                                    <td class="py-2" x-text="k.duration_days"></td>
+                                    <td class="py-2">
+                                        <span :class="k.is_used ? 'text-gray-400' : 'text-gw-green font-medium'"
+                                              x-text="k.is_used ? 'Usado' : 'Disponible'"></span>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: USERS -->
+        <div x-show="activeTab === 'users'">
+            <div class="card-medical">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <h3 class="font-bold text-gray-900">Visor de Usuarios</h3>
+                    <select x-model="userFilter" @change="loadUsers()" class="input-medical text-sm w-auto">
+                        <option value="">Todos</option>
+                        <option value="trial">Trial</option>
+                        <option value="active">Activos</option>
+                        <option value="expired">Expirados</option>
+                        <option value="cancelled">Cancelados</option>
+                    </select>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="text-left text-gray-400 text-xs border-b">
+                                <th class="pb-2">Nombre</th><th class="pb-2">Email</th><th class="pb-2">Membresía</th><th class="pb-2">Encuesta</th><th class="pb-2">Registro</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="u in users" :key="u.id">
+                                <tr class="border-b border-gray-50 hover:bg-gray-50">
+                                    <td class="py-2 font-medium" x-text="u.full_name"></td>
+                                    <td class="py-2 text-gray-500" x-text="u.email"></td>
+                                    <td class="py-2">
+                                        <span class="text-xs px-2 py-1 rounded-full"
+                                              :class="{
+                                                  'bg-blue-100 text-blue-700': u.membership === 'trial',
+                                                  'bg-green-100 text-green-700': u.membership === 'active',
+                                                  'bg-red-100 text-red-700': u.membership === 'expired' || u.membership === 'cancelled',
+                                              }"
+                                              x-text="u.membership"></span>
+                                    </td>
+                                    <td class="py-2" x-text="u.has_survey ? '✓' : '✗'"></td>
+                                    <td class="py-2 text-gray-400 text-xs" x-text="u.created_at ? new Date(u.created_at).toLocaleDateString('es') : '—'"></td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: SETTINGS -->
+        <div x-show="activeTab === 'settings'">
+            <div class="card-medical max-w-md">
+                <h3 class="font-bold text-gray-900 mb-4">Configuración General</h3>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Días de Prueba Gratuita</label>
+                    <div class="flex gap-3">
+                        <input type="number" x-model="trialDays" min="1" max="365" class="input-medical">
+                        <button @click="updateTrialDays()" class="btn-touch btn-primary text-sm min-h-0 py-2 px-6">Guardar</button>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-1">Este valor se refleja en la Landing Page automáticamente.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function adminPanel() {
+    return {
+        activeTab: 'foods',
+        stats: {},
+        foods: [],
+        keys: [],
+        users: [],
+        generatedKeys: [],
+        showAddFood: false,
+        foodSearchAdmin: '',
+        userFilter: '',
+        trialDays: 14,
+        
+        newFood: { name: '', category: '', serving_description: '', carbs_g: 0, fiber_g: 0, fat_g: 0, protein_g: 0, glycemic_index: null, image_url: '' },
+        keyForm: { plan: 'MONTHLY', duration_days: 30, count: 5 },
+        
+        get token() { return localStorage.getItem('gw_token'); },
+        
+        async init() {
+            if (!this.token || localStorage.getItem('gw_role') !== 'admin') {
+                window.location.href = '/login'; return;
+            }
+            await this.loadStats();
+            await this.loadFoods();
+            await this.loadKeys();
+            await this.loadUsers();
+        },
+        
+        async api(url, options = {}) {
+            const res = await fetch(url, {
+                ...options,
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${this.token}`, ...options.headers },
+            });
+            return res.json();
+        },
+        
+        async loadStats() { this.stats = await this.api('/api/admin/stats'); this.trialDays = this.stats.trial_days; },
+        async loadFoods() {
+            const data = await this.api(`/api/admin/foods?search=${this.foodSearchAdmin}`);
+            this.foods = data.foods || [];
+        },
+        async loadKeys() { this.keys = await this.api('/api/admin/keys'); },
+        async loadUsers() {
+            const filter = this.userFilter ? `?membership=${this.userFilter}` : '';
+            const data = await this.api(`/api/admin/users${filter}`);
+            this.users = data.users || [];
+        },
+        
+        async createFood() {
+            await this.api('/api/admin/foods', { method: 'POST', body: JSON.stringify(this.newFood) });
+            this.showAddFood = false;
+            this.newFood = { name: '', category: '', serving_description: '', carbs_g: 0, fiber_g: 0, fat_g: 0, protein_g: 0, glycemic_index: null, image_url: '' };
+            await this.loadFoods();
+            await this.loadStats();
+        },
+        
+        async deleteFood(id) {
+            if (!confirm('¿Desactivar este alimento?')) return;
+            await this.api(`/api/admin/foods/${id}`, { method: 'DELETE' });
+            await this.loadFoods();
+        },
+        
+        async importFoods(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('file', file);
+            const res = await fetch('/api/admin/foods/import', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${this.token}` },
+                body: formData,
+            });
+            const data = await res.json();
+            alert(data.message);
+            await this.loadFoods();
+            await this.loadStats();
+        },
+        
+        async generateKeys() {
+            const data = await this.api('/api/admin/keys/generate', {
+                method: 'POST',
+                body: JSON.stringify(this.keyForm),
+            });
+            this.generatedKeys = data.keys || [];
+            await this.loadKeys();
+            await this.loadStats();
+        },
+        
+        async updateTrialDays() {
+            await this.api('/api/admin/trial-days', {
+                method: 'PUT',
+                body: JSON.stringify({ days: parseInt(this.trialDays) }),
+            });
+            alert(`Días de trial actualizados a ${this.trialDays}`);
+            await this.loadStats();
+        },
+    };
+}
+</script>
+{% endblock %}
