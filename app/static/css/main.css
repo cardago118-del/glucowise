@@ -1,0 +1,382 @@
+/**
+ * ============================================================================
+ * GlucoWise - Design System CSS
+ * ============================================================================
+ * Estilos complementarios a Tailwind CSS.
+ * Variables CSS para temas, animaciones, y componentes médicos.
+ * ============================================================================
+ */
+
+/* ============================================================================
+   CSS VARIABLES (Design Tokens)
+   ============================================================================ */
+:root {
+    /* Brand Colors */
+    --gw-blue: #1565C0;
+    --gw-blue-dark: #0D47A1;
+    --gw-blue-light: #E3F2FD;
+    --gw-blue-50: #F0F7FF;
+    --gw-green: #4CAF50;
+    --gw-green-light: #E8F5E9;
+    --gw-red: #E53935;
+    --gw-red-light: #FFEBEE;
+    --gw-orange: #FF9800;
+    --gw-orange-light: #FFF3E0;
+    --gw-gray: #757575;
+    --gw-gray-light: #F5F5F5;
+    --gw-white: #FFFFFF;
+
+    /* Typography */
+    --font-display: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+    /* Spacing */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+
+    /* Border Radius */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-full: 9999px;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 2px 12px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12);
+    --shadow-blue: 0 4px 14px rgba(21, 101, 192, 0.25);
+
+    /* Touch target minimum (WCAG 2.1 Level AAA) */
+    --touch-min: 48px;
+
+    /* Transitions */
+    --transition-fast: 150ms ease;
+    --transition-normal: 250ms ease;
+    --transition-slow: 400ms ease;
+}
+
+
+/* ============================================================================
+   BASE STYLES
+   ============================================================================ */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-body);
+    color: #1A1A1A;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Focus visible para accesibilidad */
+:focus-visible {
+    outline: 3px solid var(--gw-blue);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+
+/* ============================================================================
+   ANIMATIONS
+   ============================================================================ */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+.fade-in      { animation: fadeIn 0.4s ease-out; }
+.slide-up     { animation: slideUp 0.5s ease-out; }
+.slide-down   { animation: slideDown 0.4s ease-out; }
+.scale-in     { animation: scaleIn 0.3s ease-out; }
+.animate-pulse { animation: pulse 2s ease-in-out infinite; }
+.animate-spin  { animation: spin 1s linear infinite; }
+
+
+/* ============================================================================
+   COMPONENTS
+   ============================================================================ */
+
+/* --- Botones Touch-Friendly --- */
+.btn-touch {
+    min-height: var(--touch-min);
+    min-width: var(--touch-min);
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.2;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all var(--transition-normal);
+    text-decoration: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.btn-touch:active {
+    transform: scale(0.97);
+}
+
+.btn-touch:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-primary {
+    background: var(--gw-blue);
+    color: var(--gw-white);
+}
+.btn-primary:hover:not(:disabled) {
+    background: var(--gw-blue-dark);
+    box-shadow: var(--shadow-blue);
+    transform: translateY(-1px);
+}
+
+.btn-success {
+    background: var(--gw-green);
+    color: var(--gw-white);
+}
+.btn-success:hover:not(:disabled) {
+    background: #388E3C;
+}
+
+.btn-danger {
+    background: var(--gw-red);
+    color: var(--gw-white);
+}
+
+.btn-outline {
+    background: transparent;
+    color: var(--gw-blue);
+    border: 2px solid var(--gw-blue);
+}
+.btn-outline:hover:not(:disabled) {
+    background: var(--gw-blue-light);
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--gw-gray);
+}
+.btn-ghost:hover {
+    background: var(--gw-gray-light);
+}
+
+/* --- Cards Médicas --- */
+.card-medical {
+    background: var(--gw-white);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid #F0F0F0;
+    transition: box-shadow var(--transition-normal);
+}
+
+.card-medical:hover {
+    box-shadow: var(--shadow-md);
+}
+
+/* --- Inputs Médicos --- */
+.input-medical {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #E0E0E0;
+    border-radius: var(--radius-md);
+    font-size: 16px; /* 16px previene zoom en iOS */
+    font-family: var(--font-body);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    background: var(--gw-white);
+    color: #1A1A1A;
+}
+
+.input-medical:focus {
+    outline: none;
+    border-color: var(--gw-blue);
+    box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.12);
+}
+
+.input-medical::placeholder {
+    color: #BDBDBD;
+}
+
+.input-medical:disabled {
+    background: var(--gw-gray-light);
+    cursor: not-allowed;
+}
+
+/* --- Tooltips Accesibles --- */
+.tooltip-trigger {
+    position: relative;
+    cursor: help;
+    display: inline-flex;
+    align-items: center;
+}
+
+.tooltip-trigger .tooltip-content {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+    color: white;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 400;
+    width: max-content;
+    max-width: 300px;
+    z-index: 50;
+    transition: all var(--transition-fast);
+    pointer-events: none;
+}
+
+.tooltip-trigger .tooltip-content::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #333;
+}
+
+.tooltip-trigger:hover .tooltip-content,
+.tooltip-trigger:focus .tooltip-content {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* --- Glucose Badges --- */
+.glucose-low       { color: var(--gw-red); background: var(--gw-red-light); }
+.glucose-normal    { color: var(--gw-green); background: var(--gw-green-light); }
+.glucose-high      { color: var(--gw-orange); background: var(--gw-orange-light); }
+.glucose-critical  { color: #D32F2F; background: #FFCDD2; }
+
+/* --- Loading Skeleton --- */
+.skeleton {
+    background: linear-gradient(90deg, #F0F0F0 25%, #E8E8E8 50%, #F0F0F0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+    border-radius: var(--radius-sm);
+}
+
+@keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* --- Offline Banner --- */
+.offline-banner {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #FF9800;
+    color: white;
+    text-align: center;
+    padding: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 100;
+    transform: translateY(100%);
+    transition: transform var(--transition-normal);
+}
+
+.offline-banner.visible {
+    transform: translateY(0);
+}
+
+
+/* ============================================================================
+   RESPONSIVE OVERRIDES
+   ============================================================================ */
+@media (max-width: 640px) {
+    .card-medical {
+        border-radius: var(--radius-md);
+        padding: 16px;
+    }
+
+    .btn-touch {
+        width: 100%;
+    }
+}
+
+/* Safe area para notch de iPhone */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+    .bottom-nav {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+
+
+/* ============================================================================
+   PRINT STYLES (para reporte médico)
+   ============================================================================ */
+@media print {
+    body { background: white; }
+    .no-print, nav, footer, .bottom-nav { display: none !important; }
+    .card-medical { box-shadow: none; border: 1px solid #DDD; break-inside: avoid; }
+}
+
+
+/* ============================================================================
+   CUSTOM SCROLLBAR
+   ============================================================================ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #CCC; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #AAA; }
+
+/* Firefox */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #CCC transparent;
+}

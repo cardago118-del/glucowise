@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}GlucoWise - IA que entiende tu cuerpo{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-white">
+
+    <!-- NAVBAR -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 border-b border-gray-100">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2">
+                <div class="w-9 h-9 bg-gw-blue rounded-xl flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                    </svg>
+                </div>
+                <span class="text-xl font-bold text-gray-900">Gluco<span class="text-gw-blue">Wise</span></span>
+            </a>
+            <div class="flex items-center gap-3">
+                <a href="/login" class="btn-touch btn-outline text-sm px-5 py-2.5 min-h-0">Iniciar Sesión</a>
+                <a href="/register" class="btn-touch btn-primary text-sm px-5 py-2.5 min-h-0">Comenzar Gratis</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="pt-28 pb-20 px-4 relative overflow-hidden">
+        <!-- Background decorativo -->
+        <div class="absolute inset-0 bg-gradient-to-b from-gw-blue-50 to-white"></div>
+        <div class="absolute top-20 right-0 w-96 h-96 bg-gw-blue/5 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 w-72 h-72 bg-gw-green/5 rounded-full blur-3xl"></div>
+        
+        <div class="relative max-w-6xl mx-auto text-center">
+            <!-- Badge -->
+            <div class="inline-flex items-center gap-2 bg-gw-blue-light text-gw-blue px-4 py-2 rounded-full text-sm font-medium mb-8 slide-up">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                </svg>
+                Prueba gratis por {{ trial_days }} días
+            </div>
+            
+            <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold text-gray-900 leading-tight mb-6 slide-up" style="animation-delay: 0.1s">
+                IA que entiende<br>
+                <span class="text-gw-blue">tu cuerpo</span>
+            </h1>
+            
+            <p class="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-10 leading-relaxed slide-up" style="animation-delay: 0.2s">
+                GlucoWise aprende de tus comidas, predice picos de glucosa y te da 
+                consejos personalizados. Sin juicios, con ciencia.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center slide-up" style="animation-delay: 0.3s">
+                <a href="/register" class="btn-touch btn-primary text-base px-8 py-4 shadow-lg shadow-gw-blue/20">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                    Comenzar Ahora
+                </a>
+                <a href="#features" class="btn-touch btn-outline text-base px-8 py-4">
+                    Conocer Más
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="py-20 px-4 bg-white">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold text-center text-gray-900 mb-4">
+                Todo lo que necesitas, en un solo lugar
+            </h2>
+            <p class="text-gray-500 text-center max-w-xl mx-auto mb-16">
+                Diseñado por expertos en salud digital para personas con diabetes
+            </p>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="card-medical hover:shadow-lg transition-shadow">
+                    <div class="w-12 h-12 bg-gw-blue-light rounded-xl flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-gw-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-2">Predicción Inteligente</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">
+                        Nuestro algoritmo aprende de tus comidas y predice cómo afectarán tu glucosa. 
+                        Identifica automáticamente alimentos problemáticos.
+                    </p>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="card-medical hover:shadow-lg transition-shadow">
+                    <div class="w-12 h-12 bg-gw-green-light rounded-xl flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-gw-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-2">Empatía Digital</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">
+                        Registra tus antojos sin culpa. Te damos consejos de compensación 
+                        positivos en lugar de restricciones.
+                    </p>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="card-medical hover:shadow-lg transition-shadow">
+                    <div class="w-12 h-12 bg-gw-orange-light rounded-xl flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-gw-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-2">Reporte para tu Médico</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">
+                        Exporta PDFs con gráficas profesionales y estimación de HbA1c 
+                        para que tu doctor tenga datos reales.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="py-20 px-4 bg-gw-blue-50">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-16">Cómo Funciona</h2>
+            
+            <div class="grid md:grid-cols-4 gap-8">
+                <div class="flex flex-col items-center">
+                    <div class="w-14 h-14 bg-gw-blue text-white rounded-full flex items-center justify-center text-xl font-bold mb-4">1</div>
+                    <h4 class="font-bold text-gray-900 mb-1">Regístrate</h4>
+                    <p class="text-sm text-gray-500">Crea tu cuenta en 30 segundos</p>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="w-14 h-14 bg-gw-blue text-white rounded-full flex items-center justify-center text-xl font-bold mb-4">2</div>
+                    <h4 class="font-bold text-gray-900 mb-1">Encuesta</h4>
+                    <p class="text-sm text-gray-500">Cuéntanos sobre tu salud</p>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="w-14 h-14 bg-gw-blue text-white rounded-full flex items-center justify-center text-xl font-bold mb-4">3</div>
+                    <h4 class="font-bold text-gray-900 mb-1">Registra</h4>
+                    <p class="text-sm text-gray-500">Glucosa, comidas y antojos</p>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="w-14 h-14 bg-gw-green text-white rounded-full flex items-center justify-center text-xl font-bold mb-4">4</div>
+                    <h4 class="font-bold text-gray-900 mb-1">Aprende</h4>
+                    <p class="text-sm text-gray-500">La IA personaliza tu plan</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="py-20 px-4 bg-gw-blue text-white text-center">
+        <div class="max-w-2xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">
+                Empieza hoy. Es gratis.
+            </h2>
+            <p class="text-blue-100 text-lg mb-8">
+                {{ trial_days }} días de prueba sin compromiso. Sin tarjeta de crédito.
+            </p>
+            <a href="/register" class="btn-touch bg-white text-gw-blue text-lg px-10 py-4 hover:bg-blue-50 shadow-lg">
+                Crear Mi Cuenta Gratis
+            </a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="py-8 px-4 bg-gray-900 text-gray-400 text-sm text-center">
+        <p>&copy; 2026 GlucoWise. Todos los derechos reservados.</p>
+        <p class="mt-1">Esta app no sustituye consejo médico profesional.</p>
+    </footer>
+</div>
+{% endblock %}
